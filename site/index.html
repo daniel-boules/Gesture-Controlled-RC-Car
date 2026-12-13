@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gesture-Controlled RC Car</title>
+<meta name="description" content="A wireless RC car steered by tilting your hand. An ESP32 glove with an MPU6050 sensor sends tilt over ESP-NOW to an ESP8266 on the car. A university robotics project at the German University in Cairo.">
+<meta name="theme-color" content="#16202a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316202a'/%3E%3Crect x='5' y='13' width='22' height='6' rx='3' fill='none' stroke='%23f3efe6' stroke-width='2'/%3E%3Ccircle cx='19' cy='16' r='2.5' fill='%23ffb38a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Shared drawing symbols for the two "How it works" layouts -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="glove" viewBox="0 0 120 120">
+      <rect x="14" y="52" width="92" height="52" rx="14" fill="#f3efe6" stroke="#16202a" stroke-width="3"/>
+      <rect x="22" y="14" width="14" height="48" rx="7" fill="#f3efe6" stroke="#16202a" stroke-width="3"/>
+      <rect x="40" y="8" width="14" height="54" rx="7" fill="#f3efe6" stroke="#16202a" stroke-width="3"/>
+      <rect x="58" y="12" width="14" height="50" rx="7" fill="#f3efe6" stroke="#16202a" stroke-width="3"/>
+      <rect x="76" y="20" width="14" height="42" rx="7" fill="#f3efe6" stroke="#16202a" stroke-width="3"/>
+      <rect x="40" y="70" width="40" height="22" rx="4" fill="#16202a"/>
+      <circle cx="48" cy="81" r="3" fill="#ffb38a"/>
+      <rect x="58" y="77" width="16" height="8" rx="2" fill="#7fd6cf"/>
+    </symbol>
+    <symbol id="car" viewBox="0 0 120 120">
+      <rect x="30" y="10" width="60" height="100" rx="14" fill="#f3efe6" stroke="#16202a" stroke-width="3"/>
+      <rect x="16" y="22" width="14" height="30" rx="4" fill="#16202a"/>
+      <rect x="90" y="22" width="14" height="30" rx="4" fill="#16202a"/>
+      <rect x="16" y="68" width="14" height="30" rx="4" fill="#16202a"/>
+      <rect x="90" y="68" width="14" height="30" rx="4" fill="#16202a"/>
+      <rect x="44" y="40" width="32" height="40" rx="4" fill="#16202a"/>
+      <circle cx="52" cy="50" r="3" fill="#7fd6cf"/>
+      <rect x="58" y="47" width="12" height="6" rx="2" fill="#ffb38a"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="Gesture-Controlled RC Car, top of page">
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#16202a"/><rect x="5" y="13" width="22" height="6" rx="3" fill="none" stroke="#f3efe6" stroke-width="2"/><circle cx="19" cy="16" r="2.5" fill="#ffb38a"/></svg>
+    <span>Tilt Car</span>
+  </a>
+  <nav aria-label="Page sections">
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#demo">Demo</a></li>
+      <li><a href="#hardware">Hardware</a></li>
+      <li><a href="#build">Build</a></li>
+      <li><a href="#authors">Authors</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker">University robotics project &middot; German University in Cairo</p>
+        <h1>Drive a car by tilting your hand.</h1>
+        <p class="lede">A glove carries an ESP32 and a motion sensor. It sends its tilt angles over ESP-NOW to an ESP8266 on the car, which turns them into motor commands and sends wheel speed back.</p>
+        <p class="cta">
+          <a class="btn primary" href="#demo">Try the tilt demo</a>
+          <a class="btn" href="https://github.com/daniel-boules/Gesture-Controlled-RC-Car">View the code on GitHub</a>
+        </p>
+      </div>
+      <figure class="vial-fig">
+        <svg class="vial" viewBox="0 0 420 150" role="img" aria-labelledby="vial-t">
+          <title id="vial-t">A spirit level with its bubble drifting slightly off center, like a hand tilting</title>
+          <g stroke="#f3efe6" stroke-width="2" opacity=".55">
+            <path d="M60 36v10M100 36v6M140 36v10M180 36v6M210 36v14M240 36v6M280 36v10M320 36v6M360 36v10"/>
+          </g>
+          <rect x="30" y="56" width="360" height="52" rx="26" fill="#243342" stroke="#f3efe6" stroke-width="3"/>
+          <line x1="190" y1="56" x2="190" y2="108" stroke="#f3efe6" stroke-width="2" opacity=".6"/>
+          <line x1="230" y1="56" x2="230" y2="108" stroke="#f3efe6" stroke-width="2" opacity=".6"/>
+          <ellipse class="bubble" cx="210" cy="82" rx="26" ry="16" fill="#ffb38a"/>
+          <text x="210" y="136" text-anchor="middle" fill="#f3efe6" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">tilt = steering</text>
+        </svg>
+      </figure>
+    </div>
+  </section>
+
+  <section id="how" class="wrap section">
+    <h2><span class="tick" aria-hidden="true"></span>How it works</h2>
+
+    <!-- Wide layout -->
+    <svg class="flow flow-wide" viewBox="0 0 960 300" role="img" aria-labelledby="fw-t fw-d">
+      <title id="fw-t">How the system works</title>
+      <desc id="fw-d">The glove with an ESP32 and MPU6050 tilts. It sends tilt angles over ESP-NOW to the car's ESP8266, which drives two motors. The car sends wheel RPM back over ESP-NOW.</desc>
+      <g transform="rotate(-14 130 120)"><use href="#glove" x="70" y="60" width="120" height="120"/></g>
+      <text x="130" y="228" text-anchor="middle" class="svg-h">Glove</text>
+      <text x="130" y="250" text-anchor="middle" class="svg-s">ESP32 + MPU6050</text>
+
+      <use href="#car" x="780" y="60" width="120" height="120"/>
+      <text x="840" y="228" text-anchor="middle" class="svg-h">Car</text>
+      <text x="840" y="250" text-anchor="middle" class="svg-s">ESP8266 + 2 motors</text>
+
+      <path d="M250 105H710" class="line fwd" marker-end="url(#ah)"/>
+      <path d="M710 150H250" class="line back" marker-end="url(#ah)"/>
+      <path d="M212 78q12 12 0 24M226 70q20 20 0 40M240 62q28 28 0 56" class="wave"/>
+      <text x="480" y="86" text-anchor="middle" class="svg-l">tilt angles X and Y</text>
+      <text x="480" y="182" text-anchor="middle" class="svg-l">wheel RPM, once per second</text>
+      <text x="480" y="52" text-anchor="middle" class="svg-s">ESP-NOW, no router needed</text>
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16202a"/></marker></defs>
+    </svg>
+
+    <!-- Narrow layout -->
+    <svg class="flow flow-narrow" viewBox="0 0 340 520" role="img" aria-labelledby="fn-t fn-d">
+      <title id="fn-t">How the system works</title>
+      <desc id="fn-d">The glove with an ESP32 and MPU6050 tilts. It sends tilt angles over ESP-NOW to the car's ESP8266, which drives two motors. The car sends wheel RPM back over ESP-NOW.</desc>
+      <g transform="rotate(-14 170 70)"><use href="#glove" x="110" y="10" width="120" height="120"/></g>
+      <text x="170" y="152" text-anchor="middle" class="svg-h">Glove</text>
+      <text x="170" y="174" text-anchor="middle" class="svg-s">ESP32 + MPU6050</text>
+
+      <path d="M120 195V335" class="line fwd" marker-end="url(#ah2)"/>
+      <path d="M230 335V195" class="line back" marker-end="url(#ah2)"/>
+      <text x="110" y="252" text-anchor="end" class="svg-l">tilt angles</text>
+      <text x="110" y="272" text-anchor="end" class="svg-l">X and Y</text>
+      <text x="240" y="252" class="svg-l">wheel RPM</text>
+      <text x="240" y="272" class="svg-l">per second</text>
+      <text x="170" y="316" text-anchor="middle" class="svg-s">ESP-NOW</text>
+
+      <use href="#car" x="110" y="352" width="120" height="120"/>
+      <text x="170" y="494" text-anchor="middle" class="svg-h">Car</text>
+      <text x="170" y="514" text-anchor="middle" class="svg-s">ESP8266 + 2 motors</text>
+      <defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16202a"/></marker></defs>
+    </svg>
+
+    <ol class="steps three">
+      <li><h3>Sense</h3><p>The ESP32 reads the MPU6050 accelerometer every 100 ms and turns the X and Y readings into tilt angles in degrees.</p></li>
+      <li><h3>Send</h3><p>Both angles go to the car in one ESP-NOW packet, together with two correction terms computed on the glove.</p></li>
+      <li><h3>Drive</h3><p>The car maps each angle to a PWM value. X tilt sets forward and reverse. Y tilt steers by speeding one motor up and slowing the other.</p></li>
+    </ol>
+    <p class="note">The car counts wheel encoder pulses and sends RPM back. The glove runs a proportional correction (gain 0.1) on that feedback and adds the result to the next packet.</p>
+  </section>
+
+  <section id="demo" class="demo-band">
+    <div class="wrap section">
+      <h2><span class="tick" aria-hidden="true"></span>Tilt demo</h2>
+      <p class="demo-lede">Move the sliders, drag the dot, or on a phone press "Use phone tilt". The numbers below use the same mapping as <code>car_receiver.ino</code>.</p>
+      <p class="demo-label"><strong>Illustration of the sketch's mapping, not the real car.</strong> The correction terms <code>uForward</code> and <code>uSteering</code> come from encoder feedback and are set to 0 here.</p>
+
+      <div class="demo-grid">
+        <div class="pad-col">
+          <svg id="pad" class="pad" viewBox="0 0 240 240" role="img" aria-label="Tilt pad. Horizontal position is Y tilt, vertical position is X tilt. Use the sliders to change it." tabindex="-1">
+            <rect x="1" y="1" width="238" height="238" rx="18" fill="#243342" stroke="#f3efe6" stroke-width="2"/>
+            <circle cx="120" cy="120" r="60" fill="none" stroke="#7fd6cf" stroke-width="2" stroke-dasharray="5 5"/>
+            <line x1="120" y1="12" x2="120" y2="228" stroke="#f3efe6" stroke-opacity=".35"/>
+            <line x1="12" y1="120" x2="228" y2="120" stroke="#f3efe6" stroke-opacity=".35"/>
+            <text x="124" y="26" fill="#c3cdd5" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace">X +90</text>
+            <text x="124" y="226" fill="#c3cdd5" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace">X -90</text>
+            <text x="228" y="114" text-anchor="end" fill="#c3cdd5" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace">Y +90</text>
+            <text x="14" y="114" fill="#c3cdd5" font-size="12" font-family="ui-monospace, Menlo, Consolas, monospace">Y -90</text>
+            <text x="120" y="190" text-anchor="middle" fill="#7fd6cf" font-size="11" font-family="ui-monospace, Menlo, Consolas, monospace">dashed ring: 45 degrees</text>
+            <circle id="dot" cx="120" cy="120" r="12" fill="#ffb38a" stroke="#16202a" stroke-width="3"/>
+          </svg>
+          <p class="fine">Dragging the dot sets both sliders at once.</p>
+        </div>
+
+        <div class="ctrl-col">
+          <div class="field">
+            <label for="tx">X tilt (forward and reverse) <output id="txv" for="tx">0</output> degrees</label>
+            <input id="tx" type="range" min="-90" max="90" step="1" value="0">
+          </div>
+          <div class="field">
+            <label for="ty">Y tilt (steering) <output id="tyv" for="ty">0</output> degrees</label>
+            <input id="ty" type="range" min="-90" max="90" step="1" value="0">
+          </div>
+          <div class="presets" role="group" aria-label="Presets">
+            <button type="button" data-x="0" data-y="0">Level</button>
+            <button type="button" data-x="30" data-y="0">Forward</button>
+            <button type="button" data-x="-30" data-y="0">Reverse</button>
+            <button type="button" data-x="0" data-y="40">Pivot</button>
+            <button type="button" data-x="30" data-y="20">Curve</button>
+          </div>
+
+          <div class="presets tilt" role="group" aria-label="Phone tilt">
+            <button type="button" id="tiltbtn" hidden>Use phone tilt</button>
+            <span class="fine" id="tiltstat" aria-live="polite" hidden></span>
+          </div>
+
+          <table class="out">
+            <caption class="sr">Motor commands for the current tilt</caption>
+            <thead><tr><th scope="col">Motor</th><th scope="col">Direction</th><th scope="col">PWM (0 to 1023)</th><th scope="col">Duty</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Motor 1</th><td id="d1">-</td><td id="p1">0</td><td><span class="bar"><span id="b1"></span></span><span id="u1">0%</span></td></tr>
+              <tr><th scope="row">Motor 2</th><td id="d2">-</td><td id="p2">0</td><td><span class="bar"><span id="b2"></span></span><span id="u2">0%</span></td></tr>
+            </tbody>
+          </table>
+
+          <pre class="calc" id="calc" aria-live="polite"></pre>
+          <p class="fine">The sketch does not say which motor is on which side of the car. That depends on how you wire it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="hardware" class="wrap section">
+    <h2><span class="tick" aria-hidden="true"></span>Hardware</h2>
+    <div class="cols">
+      <div>
+        <h3>Glove</h3>
+        <ul class="list">
+          <li>ESP32 development board</li>
+          <li>MPU6050 motion sensor on I2C (SDA on GPIO 4, SCL on GPIO 5)</li>
+          <li>Battery</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Car</h3>
+        <ul class="list">
+          <li>ESP8266 board (NodeMCU or similar)</li>
+          <li>Dual H-bridge motor driver</li>
+          <li>Two DC motors with wheel encoders</li>
+          <li>Batteries and regulators</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">Pin assignments are in the README. We do not have a wiring diagram yet.</p>
+  </section>
+
+  <section id="build" class="wrap section">
+    <h2><span class="tick" aria-hidden="true"></span>Build it</h2>
+    <ol class="steps">
+      <li>Install <a href="https://arduino.github.io/arduino-cli/">arduino-cli</a>, the <code>esp32:esp32</code> and <code>esp8266:esp8266</code> cores, and the <code>MPU6050</code> library.</li>
+      <li>Find the Wi-Fi MAC address of each board. Put the car's address in <code>glove_transmitter.ino</code> and the glove's address in <code>car_receiver.ino</code>.</li>
+      <li>Compile and upload each sketch:
+<pre class="code"><code>arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 car_receiver
+arduino-cli compile --fqbn esp32:esp32:esp32 glove_transmitter</code></pre>
+      </li>
+      <li>Open the ESP32 Serial Monitor at 115200 baud and check for <code>Delivery success</code>.</li>
+    </ol>
+    <p class="note">The full steps are in the <a href="https://github.com/daniel-boules/Gesture-Controlled-RC-Car#readme">README</a>. Read its Limitations section before you run the car: it has no failsafe if the radio link drops.</p>
+  </section>
+
+  <section id="authors" class="wrap section">
+    <h2><span class="tick" aria-hidden="true"></span>Authors</h2>
+    <p>We are Mechatronics Engineering students at the German University in Cairo. We built this as a university robotics project.</p>
+    <ul class="people">
+      <li>Daniel Boules</li>
+      <li>Andrew Abdelmalak</li>
+      <li>David Girgis</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><a href="https://github.com/daniel-boules/Gesture-Controlled-RC-Car">Source code on GitHub</a> &middot; MIT License &middot; <a href="https://github.com/daniel-boules/Gesture-Controlled-RC-Car/issues">Report an issue</a></p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
