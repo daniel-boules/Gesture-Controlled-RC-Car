@@ -51,7 +51,12 @@ const float KP_STEERING = 0.1f;
 uint8_t broadcastAddress[] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
 
 // Callback function when data is sent
+// ESP32 Arduino core 3.x (ESP-IDF 5) changed the ESP-NOW callback signatures.
+#if ESP_IDF_VERSION_MAJOR >= 5
+void OnDataSent(const wifi_tx_info_t *tx_info, esp_now_send_status_t status) {
+#else
 void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status) {
+#endif
   Serial.print("Last Packet Send Status: ");
   if (status == ESP_NOW_SEND_SUCCESS) {
     Serial.println("Delivery success");
@@ -61,7 +66,11 @@ void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status) {
 }
 
 
-void OnDataRecv(const uint8_t *mac_addr,const uint8_t *incomingData,int len){
+#if ESP_IDF_VERSION_MAJOR >= 5
+void OnDataRecv(const esp_now_recv_info_t *info, const uint8_t *incomingData, int len) {
+#else
+void OnDataRecv(const uint8_t *mac_addr, const uint8_t *incomingData, int len) {
+#endif
   
   memcpy(&encoderData, incomingData, sizeof(encoderData));
   dataReceived = true;
