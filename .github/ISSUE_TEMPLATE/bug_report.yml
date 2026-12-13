@@ -1,0 +1,46 @@
+name: Bug report
+description: Something does not compile, pair, or drive the way the README says
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not post security problems here; see SECURITY.md.
+  - type: dropdown
+    id: sketch
+    attributes:
+      label: Which sketch is affected?
+      options:
+        - glove_transmitter (ESP32)
+        - car_receiver (ESP8266)
+        - Both
+        - Documentation or CI
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Upload car_receiver to ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Boards and versions
+      description: Board models, ESP32 and ESP8266 core versions, MPU6050 library version, arduino-cli or IDE version.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Compiler output or Serial output (115200 baud)
+      render: text
