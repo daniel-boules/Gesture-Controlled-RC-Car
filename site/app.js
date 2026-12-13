@@ -112,5 +112,63 @@
   pad.addEventListener('pointerup', end);
   pad.addEventListener('pointercancel', end);
 
+  // Phone tilt as the hand. DeviceOrientation gives beta (front/back) and gamma
+  // (left/right) in degrees. Turn each into the gravity component the MPU6050 would
+  // read, then apply the firmware formula: tiltAngle = atan2(accel, 9.81) * 180 / PI.
+  // Hold the phone flat and screen up for level. Top edge away from you is forward.
+  var tiltBtn = document.getElementById('tiltbtn');
+  var tiltStat = document.getElementById('tiltstat');
+  var tiltOn = false;
+
+  function firmwareAngle(deg) {
+    var accel = 9.81 * Math.sin((deg * Math.PI) / 180);
+    return (Math.atan2(accel, 9.81) * 180) / Math.PI;
+  }
+
+  function onOrientation(e) {
+    if (e.beta === null || e.gamma === null) return;
+    var x = Math.round(firmwareAngle(-e.beta));
+    var y = Math.round(firmwareAngle(e.gamma));
+    tx.value = x;
+    ty.value = y;
+    tiltStat.textContent = 'Phone tilt: beta ' + e.beta.toFixed(1) + ', gamma ' + e.gamma.toFixed(1) +
+      ' degrees. Gives X ' + signed(x) + ', Y ' + signed(y) + '.';
+    update();
+  }
+
+  function startTilt() {
+    window.addEventListener('deviceorientation', onOrientation);
+    tiltOn = true;
+    tiltBtn.textContent = 'Stop phone tilt';
+    tiltStat.hidden = false;
+    tiltStat.textContent = 'Waiting for the sensor. Tilt the phone.';
+  }
+
+  function stopTilt() {
+    window.removeEventListener('deviceorientation', onOrientation);
+    tiltOn = false;
+    tiltBtn.textContent = 'Use phone tilt';
+    tiltStat.hidden = true;
+  }
+
+  if ('DeviceOrientationEvent' in window) {
+    tiltBtn.hidden = false;
+    tiltBtn.addEventListener('click', function () {
+      if (tiltOn) return stopTilt();
+      var D = window.DeviceOrientationEvent;
+      if (typeof D.requestPermission === 'function') {
+        // iOS 13+: must be called from a user gesture.
+        D.requestPermission().then(function (r) {
+          if (r === 'granted') startTilt();
+          else { tiltStat.hidden = false; tiltStat.textContent = 'Motion access was denied. Use the sliders instead.'; }
+        }, function () { tiltStat.hidden = false; tiltStat.textContent = 'Motion access failed. Use the sliders instead.'; });
+      } else startTilt();
+    });
+  }
+
+  // Manual input takes over from the sensor.
+  [tx, ty].forEach(function (el) { el.addEventListener('input', function (e) { if (e.isTrusted && tiltOn) stopTilt(); }); });
+  pad.addEventListener('pointerdown', function () { if (tiltOn) stopTilt(); });
+
   update();
 })();

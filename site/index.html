@@ -139,7 +139,7 @@
   <section id="demo" class="demo-band">
     <div class="wrap section">
       <h2><span class="tick" aria-hidden="true"></span>Tilt demo</h2>
-      <p class="demo-lede">Move the sliders or drag the dot. The numbers below use the same mapping as <code>car_receiver.ino</code>.</p>
+      <p class="demo-lede">Move the sliders, drag the dot, or on a phone press "Use phone tilt". The numbers below use the same mapping as <code>car_receiver.ino</code>.</p>
       <p class="demo-label"><strong>Illustration of the sketch's mapping, not the real car.</strong> The correction terms <code>uForward</code> and <code>uSteering</code> come from encoder feedback and are set to 0 here.</p>
 
       <div class="demo-grid">
@@ -174,6 +174,11 @@
             <button type="button" data-x="-30" data-y="0">Reverse</button>
             <button type="button" data-x="0" data-y="40">Pivot</button>
             <button type="button" data-x="30" data-y="20">Curve</button>
+          </div>
+
+          <div class="presets tilt" role="group" aria-label="Phone tilt">
+            <button type="button" id="tiltbtn" hidden>Use phone tilt</button>
+            <span class="fine" id="tiltstat" aria-live="polite" hidden></span>
           </div>
 
           <table class="out">
@@ -236,8 +241,7 @@ arduino-cli compile --fqbn esp32:esp32:esp32 glove_transmitter</code></pre>
     <ul class="people">
       <li>Daniel Boules</li>
       <li>Andrew Abdelmalak</li>
-      <li>Kirolous Magdy</li>
-      <li>Youssef Youssry</li>
+      <li>David Girgis</li>
     </ul>
   </section>
 </main>

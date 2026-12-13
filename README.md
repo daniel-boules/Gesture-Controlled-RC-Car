@@ -174,8 +174,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Report bugs and ask questions through [G
 |------|-------------|
 | Daniel Boules | Mechatronics Engineering, German University in Cairo |
 | Andrew Abdelmalak | Mechatronics Engineering, German University in Cairo |
-| Kirolous Magdy | Mechatronics Engineering, German University in Cairo |
-| Youssef Youssry | Mechatronics Engineering, German University in Cairo |
+| David Girgis | Mechatronics Engineering, German University in Cairo |
 
 ## License
 
